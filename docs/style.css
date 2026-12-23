@@ -26,3 +26,9 @@ footer{border-top:1px solid var(--line);margin-top:60px;color:var(--mute);font-s
 .langs{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 20px}
 fieldset{border:0;margin:0;padding:0;min-width:0}.tick{display:flex;align-items:center;gap:10px;font-weight:400}.tick input{width:20px;height:20px;margin:0}
 #qr{display:block;width:min(100%,320px);height:auto;margin:26px 0 14px;border:1px solid var(--line);image-rendering:pixelated}summary{cursor:pointer;color:var(--go)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}button.alt{background:transparent;color:var(--go)}button.alt[aria-pressed=true]{background:var(--go);color:var(--on)}button:disabled{opacity:.45;cursor:default}
+#curl{min-height:190px}#state{margin:0;overflow-wrap:anywhere}#issues{list-style:none;margin:0;padding:0}#issues li{max-width:none;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}#issues .error b,.fail{color:var(--bad)}#issues code{display:block;margin:6px 0 10px;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}mark{background:var(--bad);color:var(--card);border-radius:3px;padding:0 2px}
+#summary{font-weight:600;overflow-wrap:anywhere}#jsonbad:empty{display:none}#view{margin-bottom:14px}#view pre{max-height:70vh;overflow:auto}section:focus{outline:none}h3{font-size:18px;margin:24px 0 6px}
+#tree{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;font:15px/1.7 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}#tree details,#tree .leaf{margin-left:18px}#tree summary{color:var(--ink)}#tree .leaf{padding-left:14px}
+.key{font:inherit;padding:0;border:0;background:none;color:var(--go);text-align:left}.key:hover{text-decoration:underline}.number,.literal{color:var(--bad)}
+#paste{margin-top:22px}

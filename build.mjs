@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { refundPages, refundMain } from './src/refund/pages.mjs';
 const c = JSON.parse(fs.readFileSync(new URL('config.json', import.meta.url)));
 const ads = c.adsenseClient;
 if (ads && !/^ca-pub-\d{16}$/.test(ads)) throw new Error('adsenseClient must look like ca-pub- and 16 digits');
@@ -29,22 +30,30 @@ const T = [
 const nav = `<header><div class="wrap"><a class="name" href="/">${c.name}</a><a href="/">All tools</a><a href="/about/">About</a></div></header>`;
 const foot = `<footer><div class="wrap"><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="${c.repo}/issues">Report a problem</a></div></footer>`;
 const ad = ads && c.adsenseSlot ? `<aside class="ad"><small>Advertisement</small><ins class="adsbygoogle" style="display:block" data-ad-client="${ads}" data-ad-slot="${c.adsenseSlot}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>` : '';
-function page(path, title, desc, main, script = '') {
+function page(path, title, desc, main, script = '', o = {}) {
   const dir = new URL('.' + path, root); fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(new URL('index.html', dir), `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${o.lang || 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="${c.url}${path}">
-<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
+${o.head || ''}<link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
 ${ads ? `<meta name="google-adsense-account" content="${ads}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads}" crossorigin="anonymous"></script>` : ''}</head>
-<body>${nav}<main class="wrap">${main}</main>${foot}${script}</body></html>\n`);
+<body>${o.nav || nav}<main class="wrap">${main}</main>${o.foot || foot}${script}</body></html>\n`);
 }
 page('/', `${c.name}: free tools for software testers`, 'Free browser tools for software testers: boundary values, pairwise tests, JSON compare, test data, text length and bug reports.',
-  `<h1>Free tools for software testers</h1><p class="lead">They run in your browser. No sign-up.</p><ul class="tools">${T.map(t => `<li><a href="/${t.slug}/"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join('')}</ul>${ad}`);
+  `<h1>Free tools for software testers</h1><p class="lead">They run in your browser. No sign-up.</p><ul class="tools">${T.map(t => `<li><a href="/${t.slug}/"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join('')}</ul>${ad}<h2>Also here</h2><p><a href="/refund/">Refund Help</a> writes a complaint letter when a refund doesn’t arrive, for people in India. <a href="/refund/hi/" lang="hi">हिन्दी में</a>.</p>`);
 for (const t of T) page(`/${t.slug}/`, `${t.name} | ${c.name}`, t.desc,
   `<h1>${t.name}</h1><p class="lead">${t.desc}</p><form id="tool" data-tool="${t.id}" data-ext="${t.ext}" novalidate>${t.form}<button>${t.go}</button><p id="err" role="alert"></p></form><div id="out" aria-live="polite"></div><div id="actions" hidden><button type="button" id="copy">Copy</button><button type="button" id="save">Download</button></div>${t.extra || ''}${ad}${t.body}<h2>More tools</h2><p>${T.filter(x => x !== t).map(x => `<a href="/${x.slug}/">${x.name}</a>`).join(', ')}</p>`,
   '<script type="module" src="/ui.js"></script>');
+for (const [lang, t] of Object.entries(refundPages)) {
+  const [href, label, code] = t.other;
+  page(t.path, t.title, t.desc, refundMain(t), '<script type="module" src="/refund/ui.js"></script>', { lang,
+    head: `<link rel="alternate" hreflang="en" href="${c.url}/refund/"><link rel="alternate" hreflang="hi" href="${c.url}/refund/hi/"><link rel="alternate" hreflang="x-default" href="${c.url}/refund/">`,
+    nav: `<header><div class="wrap"><a class="name" href="${t.path}">${t.name}</a><a href="${href}" lang="${code}">${label}</a><a href="/">${t.nav}</a></div></header>`,
+    foot: `<footer><div class="wrap"><a href="/about/">${t.about}</a><a href="/privacy/">${t.privacy}</a><a href="${c.repo}/issues">${t.report}</a></div></footer>` });
+}
+for (const f of ['logic.js', 'ui.js']) fs.copyFileSync(new URL('src/refund/' + f, import.meta.url), new URL('refund/' + f, root));
 page('/about/', `About | ${c.name}`, 'Who makes these tools and how to report a problem.',
-  `<h1>About</h1><p>${c.name} is made by Raghvendra Singh Chandel, a QA engineer in India who works in manual testing and test automation. The tools and pages were written with help from AI.</p><p>Found a mistake, or want another tool? <a href="${c.repo}/issues">Open an issue on GitHub</a>. The code for every tool is there too.</p>`);
+  `<h1>About</h1><p>${c.name} is made by Raghvendra Singh Chandel, a QA engineer in India who works in manual testing and test automation. The tools and pages were written with help from AI.</p><p>Refund Help is a separate tool on the same site. It is not run by the government, a bank or a law firm.</p><p>Found a mistake, or want another tool? <a href="${c.repo}/issues">Open an issue on GitHub</a>. The code for every tool is there too.</p>`);
 page('/privacy/', `Privacy | ${c.name}`, 'What this site does and does not collect.',
   `<h1>Privacy</h1><h2>What you type</h2><p>The tools run in your browser. What you type or paste into them is not sent to this site or stored by it. There are no accounts.</p><h2>Hosting</h2><p>GitHub Pages hosts this site. GitHub may log technical details of each visit, such as your IP address. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</p><h2>Ads and cookies</h2>` +
   (ads ? `<p>This site uses Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your earlier visits to this site or other sites. Google’s advertising cookies let it and its partners do this. You can turn off personalised ads in <a href="https://adssettings.google.com">Google’s Ads Settings</a>, or opt out of some other vendors at <a href="https://www.aboutads.info">aboutads.info</a>. Google explains <a href="https://policies.google.com/technologies/partner-sites">how it uses data from sites that use its services</a>.</p>`
@@ -53,6 +62,6 @@ for (const f of ['logic.js', 'ui.js', 'style.css']) fs.copyFileSync(new URL('src
 fs.writeFileSync(new URL('icon.svg', root), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b6b4b"/><path d="M8 17l5 5 11-12" fill="none" stroke="#fff" stroke-width="4"/></svg>');
 fs.writeFileSync(new URL('.nojekyll', root), '');
 fs.writeFileSync(new URL('robots.txt', root), `User-agent: *\nAllow: /\nSitemap: ${c.url}/sitemap.xml\n`);
-fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...T.map(t => `/${t.slug}/`), '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
+fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...T.map(t => `/${t.slug}/`), '/refund/', '/refund/hi/', '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
 if (ads) fs.writeFileSync(new URL('ads.txt', root), `google.com, ${ads.slice(3)}, DIRECT, f08c47fec0942fa0\n`);
 if (c.googleVerifyFile) fs.writeFileSync(new URL(c.googleVerifyFile, root), `google-site-verification: ${c.googleVerifyFile}`);

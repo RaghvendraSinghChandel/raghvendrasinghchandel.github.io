@@ -106,6 +106,13 @@ async function isLogin(page, status) {
   return (status === 401 || /(^|[\/.-])(log-?in|sign-?in|auth|sso)([\/.?-]|$)/i.test(page.url())) && await page.locator(USER).count() > 0;
 }
 const settle = async page => { await page.waitForLoadState('load', { timeout: 8000 }).catch(() => {}); await page.waitForLoadState('networkidle', { timeout: 2500 }).catch(() => {}); };
+// A page that fails can show the browser's own error page a moment later, which would break the next page too. Clear it first.
+async function open(page, url) {
+  for (let n = 0; ; n++) try { return await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }); } catch (e) {
+    for (let k = 0; k < 5; k++) { await sleep(300); try { await page.goto('about:blank', { timeout: 5000 }); break; } catch {} }
+    if (n || !/interrupted by another navigation/.test(e.message)) throw e;
+  }
+}
 async function signIn(page, origin, user, pass) {
   if (new URL(page.url()).origin !== origin) throw new Error('The sign-in page changed, so nothing was typed. Start again.');
   const pw = page.locator('input[type="password"]:visible').first(), submit = async f => {
@@ -146,7 +153,7 @@ async function crawl(j, o) {
     while (queue.length && j.pages.length < o.max && !j.stop) {
       const url = queue.shift(), first = !done.size; j.waiting = queue.length; j.message = `Reading ${url}`;
       if (!await allowed(url)) { j.skipped.push({ url, why: 'robots.txt asks crawlers not to open it' }); continue; }
-      let status = 0; try { const before = page.url(); const r = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 }); status = r?.status() || 0; if (!r && before.split('#')[0] === url.split('#')[0]) await sleep(500); } catch (e) { if (j.stop) break; j.failed.push({ url, why: /Download/.test(e.message) ? 'it is a download' : e.message.split('\n')[0].slice(0, 160) }); continue; }
+      let status = 0; try { const before = page.url(); const r = await open(page, url); status = r?.status() || 0; if (!r && before.split('#')[0] === url.split('#')[0]) await sleep(500); } catch (e) { if (j.stop) break; j.failed.push({ url, why: /Download/.test(e.message) ? 'it is a download' : /INVALID_AUTH/.test(e.message) ? 'it needs a browser password box, which is not supported' : e.message.split('\n')[0].slice(0, 160) }); continue; }
       await settle(page); const here = clean(page.url());
       const login = await isLogin(page, status);
       if (!login && first) sites.add(new URL(here).origin);

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://raghvendrasinghchandel.github.io/sitemap.xml

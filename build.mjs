@@ -55,3 +55,4 @@ fs.writeFileSync(new URL('.nojekyll', root), '');
 fs.writeFileSync(new URL('robots.txt', root), `User-agent: *\nAllow: /\nSitemap: ${c.url}/sitemap.xml\n`);
 fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...T.map(t => `/${t.slug}/`), '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
 if (ads) fs.writeFileSync(new URL('ads.txt', root), `google.com, ${ads.slice(3)}, DIRECT, f08c47fec0942fa0\n`);
+if (c.googleVerifyFile) fs.writeFileSync(new URL(c.googleVerifyFile, root), `google-site-verification: ${c.googleVerifyFile}`);

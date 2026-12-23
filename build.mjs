@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { LANGS, CODES, pathOf, refundMain } from './src/refund/pages.mjs';
+import { QR } from './src/qr/page.mjs';
 const c = JSON.parse(fs.readFileSync(new URL('config.json', import.meta.url)));
 const ads = c.adsenseClient;
 if (ads && !/^ca-pub-\d{16}$/.test(ads)) throw new Error('adsenseClient must look like ca-pub- and 16 digits');
@@ -40,7 +41,9 @@ ${ads ? `<meta name="google-adsense-account" content="${ads}"><script async src=
 <body>${o.nav || nav}<main class="wrap">${main}</main>${o.foot || foot}${script}</body></html>\n`);
 }
 page('/', `${c.name}: free tools for software testers`, 'Free browser tools for software testers: boundary values, pairwise tests, JSON compare, test data, text length and bug reports.',
-  `<h1>Free tools for software testers</h1><p class="lead">They run in your browser. No sign-up.</p><ul class="tools">${T.map(t => `<li><a href="/${t.slug}/"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join('')}</ul>${ad}<h2>Also here</h2><p><a href="/refund/">Refund Help</a> writes a complaint letter when a refund doesn’t arrive, for people in India. Languages: ${CODES.map(x => `<a href="${pathOf(x)}" lang="${x}">${LANGS[x].label}</a>`).join(', ')}.</p>`);
+  `<h1>Free tools for software testers</h1><p class="lead">They run in your browser. No sign-up.</p><ul class="tools">${T.map(t => `<li><a href="/${t.slug}/"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join('')}</ul><h2>For everyone</h2><ul class="tools"><li><a href="${QR.path}"><b>${QR.name}</b><span>Make a code for a UPI payment, link, WiFi, WhatsApp chat, contact card and more.</span></a></li><li><a href="/refund/"><b>Refund Help</b><span>Write a complaint when a refund doesn’t arrive, for people in India.</span></a></li></ul><p>Refund Help in other languages: ${CODES.filter(x => x !== 'en').map(x => `<a href="${pathOf(x)}" lang="${x}">${LANGS[x].label}</a>`).join(', ')}.</p>${ad}`);
+page(QR.path, QR.title, QR.desc, QR.main + '<h2>More tools</h2><p><a href="/refund/">Refund Help</a>, <a href="/">tools for software testers</a></p>', '<script type="module" src="/qr-code-generator/ui.js"></script>');
+for (const f of ['qr.js', 'content.js', 'ui.js']) fs.copyFileSync(new URL('src/qr/' + f, import.meta.url), new URL('qr-code-generator/' + f, root));
 for (const t of T) page(`/${t.slug}/`, `${t.name} | ${c.name}`, t.desc,
   `<h1>${t.name}</h1><p class="lead">${t.desc}</p><form id="tool" data-tool="${t.id}" data-ext="${t.ext}" novalidate>${t.form}<button>${t.go}</button><p id="err" role="alert"></p></form><div id="out" aria-live="polite"></div><div id="actions" hidden><button type="button" id="copy">Copy</button><button type="button" id="save">Download</button></div>${t.extra || ''}${ad}${t.body}<h2>More tools</h2><p>${T.filter(x => x !== t).map(x => `<a href="/${x.slug}/">${x.name}</a>`).join(', ')}</p>`,
   '<script type="module" src="/ui.js"></script>');
@@ -62,6 +65,6 @@ for (const f of ['logic.js', 'ui.js', 'style.css']) fs.copyFileSync(new URL('src
 fs.writeFileSync(new URL('icon.svg', root), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b6b4b"/><path d="M8 17l5 5 11-12" fill="none" stroke="#fff" stroke-width="4"/></svg>');
 fs.writeFileSync(new URL('.nojekyll', root), '');
 fs.writeFileSync(new URL('robots.txt', root), `User-agent: *\nAllow: /\nSitemap: ${c.url}/sitemap.xml\n`);
-fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...T.map(t => `/${t.slug}/`), ...CODES.map(pathOf), '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
+fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...T.map(t => `/${t.slug}/`), QR.path, ...CODES.map(pathOf), '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
 if (ads) fs.writeFileSync(new URL('ads.txt', root), `google.com, ${ads.slice(3)}, DIRECT, f08c47fec0942fa0\n`);
 if (c.googleVerifyFile) fs.writeFileSync(new URL(c.googleVerifyFile, root), `google-site-verification: ${c.googleVerifyFile}`);

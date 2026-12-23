@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { refundPages, refundMain } from './src/refund/pages.mjs';
+import { LANGS, CODES, pathOf, refundMain } from './src/refund/pages.mjs';
 const c = JSON.parse(fs.readFileSync(new URL('config.json', import.meta.url)));
 const ads = c.adsenseClient;
 if (ads && !/^ca-pub-\d{16}$/.test(ads)) throw new Error('adsenseClient must look like ca-pub- and 16 digits');
@@ -40,18 +40,18 @@ ${ads ? `<meta name="google-adsense-account" content="${ads}"><script async src=
 <body>${o.nav || nav}<main class="wrap">${main}</main>${o.foot || foot}${script}</body></html>\n`);
 }
 page('/', `${c.name}: free tools for software testers`, 'Free browser tools for software testers: boundary values, pairwise tests, JSON compare, test data, text length and bug reports.',
-  `<h1>Free tools for software testers</h1><p class="lead">They run in your browser. No sign-up.</p><ul class="tools">${T.map(t => `<li><a href="/${t.slug}/"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join('')}</ul>${ad}<h2>Also here</h2><p><a href="/refund/">Refund Help</a> writes a complaint letter when a refund doesn’t arrive, for people in India. <a href="/refund/hi/" lang="hi">हिन्दी में</a>.</p>`);
+  `<h1>Free tools for software testers</h1><p class="lead">They run in your browser. No sign-up.</p><ul class="tools">${T.map(t => `<li><a href="/${t.slug}/"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join('')}</ul>${ad}<h2>Also here</h2><p><a href="/refund/">Refund Help</a> writes a complaint letter when a refund doesn’t arrive, for people in India. Languages: ${CODES.map(x => `<a href="${pathOf(x)}" lang="${x}">${LANGS[x].label}</a>`).join(', ')}.</p>`);
 for (const t of T) page(`/${t.slug}/`, `${t.name} | ${c.name}`, t.desc,
   `<h1>${t.name}</h1><p class="lead">${t.desc}</p><form id="tool" data-tool="${t.id}" data-ext="${t.ext}" novalidate>${t.form}<button>${t.go}</button><p id="err" role="alert"></p></form><div id="out" aria-live="polite"></div><div id="actions" hidden><button type="button" id="copy">Copy</button><button type="button" id="save">Download</button></div>${t.extra || ''}${ad}${t.body}<h2>More tools</h2><p>${T.filter(x => x !== t).map(x => `<a href="/${x.slug}/">${x.name}</a>`).join(', ')}</p>`,
   '<script type="module" src="/ui.js"></script>');
-for (const [lang, t] of Object.entries(refundPages)) {
-  const [href, label, code] = t.other;
-  page(t.path, t.title, t.desc, refundMain(t), '<script type="module" src="/refund/ui.js"></script>', { lang,
-    head: `<link rel="alternate" hreflang="en" href="${c.url}/refund/"><link rel="alternate" hreflang="hi" href="${c.url}/refund/hi/"><link rel="alternate" hreflang="x-default" href="${c.url}/refund/">`,
-    nav: `<header><div class="wrap"><a class="name" href="${t.path}">${t.name}</a><a href="${href}" lang="${code}">${label}</a><a href="/">${t.nav}</a></div></header>`,
+for (const [lang, t] of Object.entries(LANGS)) {
+  page(pathOf(lang), t.title, t.desc, refundMain(lang, t), '<script type="module" src="/refund/ui.js"></script>', { lang,
+    head: CODES.map(x => `<link rel="alternate" hreflang="${x}" href="${c.url}${pathOf(x)}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${c.url}/refund/">`,
+    nav: `<header><div class="wrap"><a class="name" href="${pathOf(lang)}">Refund Help</a><a href="/">${t.nav}</a></div></header>`,
     foot: `<footer><div class="wrap"><a href="/about/">${t.about}</a><a href="/privacy/">${t.privacy}</a><a href="${c.repo}/issues">${t.report}</a></div></footer>` });
 }
 for (const f of ['logic.js', 'ui.js']) fs.copyFileSync(new URL('src/refund/' + f, import.meta.url), new URL('refund/' + f, root));
+fs.cpSync(new URL('src/refund/lang/', import.meta.url), new URL('refund/lang/', root), { recursive: true });
 page('/about/', `About | ${c.name}`, 'Who makes these tools and how to report a problem.',
   `<h1>About</h1><p>${c.name} is made by Raghvendra Singh Chandel, a QA engineer in India who works in manual testing and test automation. The tools and pages were written with help from AI.</p><p>Refund Help is a separate tool on the same site. It is not run by the government, a bank or a law firm.</p><p>Found a mistake, or want another tool? <a href="${c.repo}/issues">Open an issue on GitHub</a>. The code for every tool is there too.</p>`);
 page('/privacy/', `Privacy | ${c.name}`, 'What this site does and does not collect.',
@@ -62,6 +62,6 @@ for (const f of ['logic.js', 'ui.js', 'style.css']) fs.copyFileSync(new URL('src
 fs.writeFileSync(new URL('icon.svg', root), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b6b4b"/><path d="M8 17l5 5 11-12" fill="none" stroke="#fff" stroke-width="4"/></svg>');
 fs.writeFileSync(new URL('.nojekyll', root), '');
 fs.writeFileSync(new URL('robots.txt', root), `User-agent: *\nAllow: /\nSitemap: ${c.url}/sitemap.xml\n`);
-fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...T.map(t => `/${t.slug}/`), '/refund/', '/refund/hi/', '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
+fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', ...T.map(t => `/${t.slug}/`), ...CODES.map(pathOf), '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
 if (ads) fs.writeFileSync(new URL('ads.txt', root), `google.com, ${ads.slice(3)}, DIRECT, f08c47fec0942fa0\n`);
 if (c.googleVerifyFile) fs.writeFileSync(new URL(c.googleVerifyFile, root), `google-site-verification: ${c.googleVerifyFile}`);

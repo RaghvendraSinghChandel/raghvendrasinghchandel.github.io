@@ -23,3 +23,4 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1p
 .ad{margin:40px 0;min-height:120px}.ad small{color:var(--mute)}
 footer{border-top:1px solid var(--line);margin-top:60px;color:var(--mute);font-size:15px}footer .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;padding-block:20px}
 [hidden]{display:none!important}#letter{min-height:420px;background:var(--card)}#actions{margin-top:12px}#comp{font-weight:600;margin-top:26px}#steps li{margin-bottom:14px}#steps p{margin:2px 0}#result:focus{outline:none}
+.langs{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 20px}

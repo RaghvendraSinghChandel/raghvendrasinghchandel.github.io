@@ -102,7 +102,7 @@ function build(v, l, words) {
 export function encode(text) {
   const bytes = [...new TextEncoder().encode(text)];
   for (const l of ['M', 'L']) for (let v = 1; v <= 40; v++) if (bytes.length <= capacity(v, l)) return { version: v, level: l, modules: build(v, l, codewords(bytes, v, l)) };
-  throw new Error(`This is too long for one QR code. It takes ${bytes.length.toLocaleString('en')} bytes and the limit is 2,953. Shorten it, or put it online and use the link.`);
+  throw new Error('long');
 }
 export const EDGE = 4; // empty border the standard asks for, in modules
 export function toSvg(modules) {

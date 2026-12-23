@@ -1,5 +1,6 @@
 import { encode, toSvg, EDGE } from './qr.js';
 import { CONTENT } from './content.js';
+const t = (await import(`./lang/${document.documentElement.lang}.js`)).default;
 const $ = id => document.getElementById(id), form = $('tool'), type = $('type'), canvas = $('qr');
 let modules;
 function pick() { for (const s of form.querySelectorAll('fieldset')) { s.hidden = s.disabled = s.dataset.type !== type.value; } }
@@ -15,7 +16,7 @@ function make(loud) {
     const text = CONTENT[type.value](Object.fromEntries(new FormData(form))), q = encode(text);
     modules = q.modules; draw(); $('payload').textContent = text; $('dense').hidden = q.version < 16; $('result').hidden = false;
     if (loud) $('result').scrollIntoView({ block: 'nearest' });
-  } catch (e) { $('result').hidden = true; if (loud) $('err').textContent = e.message; }
+  } catch (e) { $('result').hidden = true; if (loud) $('err').textContent = t.err[e.message] || e.message; }
 }
 const save = (blob, ext) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `qr-${type.value}.${ext}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 type.addEventListener('change', () => { pick(); make(); });

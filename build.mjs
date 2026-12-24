@@ -6,6 +6,7 @@ import { HOME, CHECKS, TALK } from './src/home/page.mjs';
 import { AUTO, CODE } from './src/learn/page.mjs';
 import { BLOG, LIST, article, latest, pathOfPost } from './src/blog/page.mjs';
 import { POSTS } from './src/blog/posts.js';
+import { PLAY, SAMPLE_FILES, read, zip } from './src/playwright/page.mjs';
 import { collect } from './src/locator/collect.js';
 import { API } from './src/api/page.mjs';
 import { TEXT as QR, qrPath, qrMain } from './src/qr/page.mjs';
@@ -36,7 +37,7 @@ const T = [
     form: `<label>Title<input id="title" placeholder="Checkout: Pay button does nothing after a coupon is removed"></label><div class="row"><label>Severity<select id="severity"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></label><label>How often<input id="often" placeholder="5 out of 5 tries"></label></div><label>Where<input id="where" placeholder="Staging, version 2.4.1, Chrome on Android 15"></label><label>Steps, one per line<textarea id="steps" placeholder="Add any item to the cart&#10;Apply a coupon, then remove it&#10;Tap Pay"></textarea></label><div class="row"><label>Expected result<textarea id="expected" placeholder="The payment page opens"></textarea></label><label>Actual result<textarea id="actual" placeholder="Nothing happens, and no error appears"></textarea></label></div>`, go: 'Make report',
     body: `<h2>Write a title that works alone</h2><p>Most people will only see the title in a list. “Pay button broken” could mean anything. “Checkout: Pay button does nothing after a coupon is removed” says where, what and when.</p><h2>Give steps a stranger can follow</h2><p>Start from a known point, such as a signed-out home page, and put one action on each line. Follow your own steps once before you send the report. Bugs that can’t be repeated often stay open for months.</p><h2>Severity is not priority</h2><p>Severity is how much damage the bug does. Priority is how soon the team should fix it. A spelling mistake in the company name on the home page has low severity, but it may still be fixed first.</p>` },
 ];
-const nav = `<header><div class="wrap"><a class="name" href="/">${c.name}</a><a href="/#tools">Tools</a><a href="${CHECKS.path}">Checklists</a><a href="${AUTO.path}">Interview</a><a href="${CODE.path}">Coding</a><a href="${BLOG}">Blog</a><a href="/about/">About</a></div></header>`;
+const nav = `<header><div class="wrap"><a class="name" href="/">${c.name}</a><a href="/#tools">Tools</a><a href="${CHECKS.path}">Checklists</a><a href="${AUTO.path}">Interview</a><a href="${CODE.path}">Coding</a><a href="${PLAY.path}">Playwright</a><a href="${BLOG}">Blog</a><a href="/about/">About</a></div></header>`;
 const foot = `<footer><div class="wrap"><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="${c.repo}/issues">Report a problem</a></div></footer>`;
 const ad = ads && c.adsenseSlot ? `<aside class="ad"><small>Advertisement</small><ins class="adsbygoogle" style="display:block" data-ad-client="${ads}" data-ad-slot="${c.adsenseSlot}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></aside>` : '';
 function page(path, title, desc, main, script = '', o = {}) {
@@ -57,6 +58,9 @@ for (const x of [CHECKS, TALK]) page(x.path, `${x.title} | ${c.name}`, x.desc, `
 page(BLOG, `${LIST.title} | ${c.name}`, LIST.desc, LIST.main + ad);
 fs.copyFileSync(new URL('src/blog/blog.css', import.meta.url), new URL('blog/blog.css', root));
 for (const p of POSTS) { const a = article(p, c, ad); page(pathOfPost(p), p.title, p.desc, a.main, '', { head: a.head }); }
+page(PLAY.path, `${PLAY.title} | ${c.name}`, PLAY.desc, PLAY.main(c.repo) + ad, '<script type="module" src="/playwright-guide/ui.js"></script>', { head: '<link rel="stylesheet" href="/playwright-guide/guide.css">' });
+for (const f of ['ui.js', 'mini.js', 'lessons.js', 'project.js', 'guide.css', 'shop.html', 'products.json']) fs.copyFileSync(new URL('src/playwright/' + f, import.meta.url), new URL('playwright-guide/' + f, root));
+fs.writeFileSync(new URL('playwright-guide/playwright-sample.zip', root), zip(SAMPLE_FILES.map(f => ['playwright-sample/' + f, read(f) + '\n'])));
 fs.mkdirSync(new URL('learn/', root));
 for (const f of ['problems.js', 'player.js', 'quiz.js', 'learn.css']) fs.copyFileSync(new URL('src/learn/' + f, import.meta.url), new URL('learn/' + f, root));
 for (const [x, f] of [[AUTO, 'quiz.js'], [CODE, 'player.js']]) page(x.path, `${x.title} | ${c.name}`, x.desc, x.main + ad, `<script type="module" src="/learn/${f}"></script>`, { head: '<link rel="stylesheet" href="/learn/learn.css">' });
@@ -104,6 +108,6 @@ for (const f of ['logic.js', 'ui.js', 'style.css']) fs.copyFileSync(new URL('src
 fs.writeFileSync(new URL('icon.svg', root), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0b6b4b"/><path d="M8 17l5 5 11-12" fill="none" stroke="#fff" stroke-width="4"/></svg>');
 fs.writeFileSync(new URL('.nojekyll', root), '');
 fs.writeFileSync(new URL('robots.txt', root), `User-agent: *\nAllow: /\nSitemap: ${c.url}/sitemap.xml\n`);
-fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', AUTO.path, CODE.path, CHECKS.path, TALK.path, BLOG, ...POSTS.map(pathOfPost), LOC.path, MOB.path, API.path, ...T.map(t => `/${t.slug}/`), ...CODES.map(qrPath), ...CODES.map(pathOf), '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
+fs.writeFileSync(new URL('sitemap.xml', root), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', AUTO.path, CODE.path, CHECKS.path, TALK.path, PLAY.path, BLOG, ...POSTS.map(pathOfPost), LOC.path, MOB.path, API.path, ...T.map(t => `/${t.slug}/`), ...CODES.map(qrPath), ...CODES.map(pathOf), '/about/', '/privacy/'].map(p => `<url><loc>${c.url}${p}</loc></url>`).join('')}</urlset>\n`);
 if (ads) fs.writeFileSync(new URL('ads.txt', root), `google.com, ${ads.slice(3)}, DIRECT, f08c47fec0942fa0\n`);
 if (c.googleVerifyFile) fs.writeFileSync(new URL(c.googleVerifyFile, root), `google-site-verification: ${c.googleVerifyFile}`);

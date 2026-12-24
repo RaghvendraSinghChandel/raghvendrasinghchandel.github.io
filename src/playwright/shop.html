@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Practice tea shop</title>
+<style>:root{--ink:#16211d;--line:#cfd9d4;--go:#0b6b4b;--bad:#a32018}*{box-sizing:border-box}body{margin:0;padding:18px;background:#fff;color:var(--ink);font:16px/1.5 system-ui,sans-serif}h1{font-size:24px;margin:0}h2{font-size:18px;margin:22px 0 8px}h3{font-size:16px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}label{display:block;font-weight:600;margin:10px 0}input:not([type=checkbox]),select{display:block;width:100%;padding:8px;margin-top:3px;font:inherit;border:1px solid var(--line);border-radius:6px;background:#fff;color:inherit}button{font:600 15px system-ui;padding:7px 12px;border:1px solid var(--go);border-radius:6px;background:var(--go);color:#fff;cursor:pointer}button.alt{background:#fff;color:var(--go)}button:disabled{opacity:.45;cursor:default}ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:9px 0}li h3{flex:1}[role=alert]{color:var(--bad);font-weight:600}#tip{color:#53625c}p{margin:8px 0}a{color:var(--go)}</style></head>
+<body><div class="top"><h1>Tea shop</h1><span>Cart: <b data-testid="cart-count" id="count">0</b></span></div>
+<label>Search products<input id="search" type="search" placeholder="Type, then press Enter"></label>
+<p id="load" role="status">Loading products…</p><p id="fail" role="alert" hidden></p><ul id="list"></ul>
+<p><button class="alt" id="empty" disabled>Empty cart</button> <button class="alt" id="info">Delivery info</button></p><p id="tip" role="tooltip" hidden>Delivery takes 3 days</p>
+<h2>Checkout</h2><form id="form" novalidate><label>Full name<input id="name"></label><label>Email<input id="email" type="email"></label><label>Delivery<select id="speed"><option value="normal">Normal</option><option value="fast">Fast, ₹50</option></select></label><label><input type="checkbox" id="gift"> Gift wrap</label><button>Place order</button><p id="done" role="status"></p><p id="wrong" role="alert"></p></form>
+<script>
+// The practice window on the parent page can stand in for the network and for dialogs. Opened alone, the page uses the browser's own.
+let host = null; try { if (parent !== window) host = parent.__practice || null; } catch {}
+const $ = id => document.getElementById(id), get = u => host ? host.fetch(u) : fetch(u), sure = t => host ? host.confirm(t) : confirm(t);
+let items = 0; const cart = n => { items = n; $('count').textContent = n; $('empty').disabled = !n; };
+const show = all => { $('list').replaceChildren(...all.map(p => { const li = document.createElement('li'), h = document.createElement('h3'), s = document.createElement('span'), b = document.createElement('button'); h.textContent = p.name; s.textContent = '₹' + p.price; b.textContent = 'Add to cart'; b.onclick = () => cart(items + 1); li.append(h, s, b); return li; })); };
+let all = []; setTimeout(() => get('products.json').then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => { all = d; $('load').hidden = true; show(d); }).catch(() => { $('load').hidden = true; $('fail').hidden = false; $('fail').textContent = 'Could not load products'; }), 900);
+$('search').onkeydown = e => { if (e.key === 'Enter') show(all.filter(p => p.name.toLowerCase().includes(e.target.value.trim().toLowerCase()))); };
+$('empty').onclick = () => { if (sure('Remove everything from the cart?')) cart(0); };
+$('info').onmouseenter = () => { $('tip').hidden = false; }; $('info').onmouseleave = () => { $('tip').hidden = true; };
+$('form').onsubmit = e => { e.preventDefault(); const ok = /^\S+@\S+\.\S+$/.test($('email').value); $('wrong').textContent = ok ? '' : 'Enter a valid email'; $('done').textContent = ok ? `Thank you, ${$('name').value}` : ''; };
+</script></body></html>

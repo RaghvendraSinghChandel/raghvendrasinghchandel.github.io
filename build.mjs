@@ -50,7 +50,7 @@ page('/', `${c.name}: free tools and practice for software testers`, 'Free tools
   HOME(`<h2>Also on this site</h2><p><a href="/qr-code-generator/">${QR.en.h1}</a> for UPI payments, links, WiFi and more. Also in ${CODES.filter(x => x !== 'en').map(x => `<a href="${qrPath(x)}" lang="${x}">${LANGS[x].label}</a>`).join(', ')}.</p><p><a href="/refund/">Refund Help</a> writes a complaint when a refund doesn’t arrive, for people in India. Also in ${CODES.filter(x => x !== 'en').map(x => `<a href="${pathOf(x)}" lang="${x}">${LANGS[x].label}</a>`).join(', ')}.</p><p>${c.name} is made by a working QA engineer. <a href="/about/">More about the site</a>, or <a href="${c.repo}/issues">suggest a tool</a>.</p>${ad}`),
   '<script type="module" src="/home/ui.js"></script>', { main: 'home', head: '<link rel="stylesheet" href="/home/home.css">' });
 fs.mkdirSync(new URL('home/', root));
-for (const f of ['hunt.js', 'content.js', 'ui.js', 'home.css']) fs.copyFileSync(new URL('src/home/' + f, import.meta.url), new URL('home/' + f, root));
+for (const f of ['hunt.js', 'content.js', 'daily.js', 'ui.js', 'home.css']) fs.copyFileSync(new URL('src/home/' + f, import.meta.url), new URL('home/' + f, root));
 for (const x of [CHECKS, TALK]) page(x.path, `${x.title} | ${c.name}`, x.desc, `${x.main}<h2>Tools</h2><p>${[LOC, MOB, API, ...T].map(t => `<a href="${t.path || `/${t.slug}/`}">${t.name}</a>`).join(', ')}</p>${ad}`);
 fs.mkdirSync(new URL('learn/', root));
 for (const f of ['problems.js', 'player.js', 'quiz.js', 'learn.css']) fs.copyFileSync(new URL('src/learn/' + f, import.meta.url), new URL('learn/' + f, root));

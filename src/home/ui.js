@@ -1,4 +1,4 @@
-import { BUGS, check, total, PRICE } from './hunt.js'; import { LISTS, QUIZ } from './content.js';
+import { BUGS, check, total, PRICE } from './hunt.js'; import { LISTS, QUIZ } from './content.js'; import { daily, extra, dayOf, streak } from './daily.js';
 const $ = id => document.getElementById(id), make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
 const rupees = n => (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN');
@@ -36,17 +36,20 @@ $('kinds').addEventListener('click', e => { if (e.target.dataset.id) pick(e.targ
 $('copy-list').addEventListener('click', async () => { try { await navigator.clipboard.writeText(`## ${list.name}\n\n` + list.items.map((t, i) => `- [${ticks[list.id + i] ? 'x' : ' '}] ${t}`).join('\n') + '\n'); $('copied').textContent = 'Copied'; } catch { $('copied').textContent = 'The browser blocked copying.'; } });
 $('clear-list').addEventListener('click', () => { list.items.forEach((_, i) => delete ticks[list.id + i]); store.set('ticks', ticks); pick(list.id); });
 
-// Quiz
-let at = 0, right = 0;
+// Quiz: five questions a day, then more for practice
+const day = dayOf(new Date()), today = daily(QUIZ, day); let set = today, at = 0, right = 0, last = store.get('daily', null);
 function ask(focus) {
-  const q = QUIZ[at]; $('q-count').textContent = `Question ${at + 1} of ${QUIZ.length}`; $('q').textContent = q.q; $('why').replaceChildren(); $('next').hidden = true;
+  const q = set[at]; $('q-count').textContent = `${set === today ? 'Today' : 'Practice'}: question ${at + 1} of ${set.length}`; $('q').textContent = q.q; $('why').replaceChildren(); $('next').hidden = true;
   $('options').replaceChildren(...q.o.map((t, i) => { const b = make('button', t); b.type = 'button'; b.addEventListener('click', () => {
     const ok = i === q.a; right += ok; [...$('options').children].forEach((x, n) => { x.disabled = true; if (n === q.a) x.classList.add('right'); else if (n === i) x.classList.add('wrong'); });
-    $('why').append(make('b', ok ? 'Correct. ' : `Not quite. The answer is: ${q.o[q.a]}. `), q.w); $('next').textContent = at + 1 < QUIZ.length ? 'Next question' : 'See my score'; $('next').hidden = false; $('next').focus({ preventScroll: true }); }); return b; }));
+    $('why').append(make('b', ok ? 'Correct. ' : `Not quite. The answer is: ${q.o[q.a]}${/[.!?]$/.test(q.o[q.a]) ? '' : '.'} `), q.w); $('next').textContent = at + 1 < set.length ? 'Next question' : 'See my score'; $('next').hidden = false; $('next').focus({ preventScroll: true }); }); return b; }));
   if (focus) $('q').focus({ preventScroll: true });
 }
-$('next').addEventListener('click', () => {
-  if (++at < QUIZ.length) return ask(true); if (at > QUIZ.length) { at = right = 0; return ask(true); }
-  $('q-count').textContent = 'Done'; $('q').textContent = `You got ${right} of ${QUIZ.length} right.`; $('options').replaceChildren(); $('why').textContent = right === QUIZ.length ? 'A perfect score. The interview questions go deeper.' : 'The interview questions explain most of these ideas in more detail.'; $('next').textContent = 'Start again'; $('q').focus({ preventScroll: true });
-});
-price(); log(); pick(LISTS[0].id); ask(); document.documentElement.dataset.ready = '1';
+function finish(focus) {
+  const mine = set === today; if (mine && last?.day !== day) { last = { day, right, streak: streak(last, day) }; store.set('daily', last); }
+  $('q-count').textContent = mine ? 'Today’s quiz is done' : 'Practice done'; $('q').textContent = `You got ${mine ? last.right : right} of ${set.length} right${mine ? ' today' : ''}.`; $('options').replaceChildren();
+  $('why').textContent = `${mine && last.streak > 1 ? `That is ${last.streak} days in a row. ` : ''}Five new questions arrive tomorrow.`; $('next').textContent = 'Practise five more'; $('next').hidden = false; at = set.length; if (focus) $('q').focus({ preventScroll: true });
+}
+$('next').addEventListener('click', () => { if (at >= set.length) { set = extra(QUIZ, today, Date.now()); at = right = 0; return ask(true); } if (++at < set.length) ask(true); else finish(true); });
+$('q-date').textContent = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+price(); log(); pick(LISTS[0].id); if (last?.day === day) finish(); else ask(); document.documentElement.dataset.ready = '1';

@@ -1,0 +1,2 @@
+article h1{font-size:clamp(27px,4.6vw,38px)}article{font-size:18px}article .scroll{margin:22px 0 26px}article thead th{color:var(--mute);vertical-align:bottom}article tbody th{font-weight:600}
+article li{margin-bottom:6px}article pre{white-space:pre;overflow-x:auto;overflow-wrap:normal}article code{font:.9em ui-monospace,Menlo,Consolas,monospace}.bad{color:var(--bad)}

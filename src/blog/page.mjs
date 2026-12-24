@@ -1,0 +1,11 @@
+import { POSTS } from './posts.js';
+export const BLOG = '/blog/', pathOfPost = p => `${BLOG}${p.slug}/`, byDate = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+const day = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const minutes = p => Math.max(1, Math.round(p.html.replace(/<[^>]+>/g, ' ').split(/\s+/).length / 200));
+const entries = list => `<ul class="tools">${list.map(p => `<li><a href="${pathOfPost(p)}"><b>${p.title}</b><span>${p.desc}</span></a></li>`).join('')}</ul>`;
+export const latest = n => entries(byDate.slice(0, n));
+export const LIST = { title: 'Software testing blog: small experiments with real results', desc: 'Short articles for software testers. Each one runs a small experiment and shows the numbers, with the script to repeat it.',
+  main: `<h1>Blog</h1><p class="lead">Common testing advice, tried out. Each article runs a small experiment and shows what happened.</p>${entries(byDate)}` };
+export const article = (p, c, ad) => ({
+  head: `<link rel="stylesheet" href="/blog/blog.css"><meta property="og:type" content="article"><meta property="og:title" content="${p.title}"><meta property="og:description" content="${p.desc}"><meta property="og:url" content="${c.url}${pathOfPost(p)}"><script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, author: { '@type': 'Person', name: 'Raghvendra Singh Chandel', url: c.url + '/about/' }, mainEntityOfPage: c.url + pathOfPost(p) }).replace(/</g, '\\u003c')}</script>`,
+  main: `<article><h1>${p.title}</h1><p class="note"><a href="/about/">Raghvendra Singh Chandel</a>, <time datetime="${p.date}">${day(p.date)}</time>. ${minutes(p)} minute read. Written with help from AI.</p>${p.html}<h2>Run it yourself</h2><p>The numbers come from <a href="${c.repo}/blob/main/experiments/${p.script}">this script on GitHub</a>. If you get a different result, <a href="${c.repo}/issues">tell us</a>.</p><p>Related on this site: ${p.more.map(([h, n]) => `<a href="${h}">${n}</a>`).join(', ')}.</p></article>${ad}<h2>More articles</h2>${entries(byDate.filter(x => x !== p).slice(0, 3))}` });

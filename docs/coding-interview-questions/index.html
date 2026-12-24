@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coding interview questions for testers, step by step in Java, Python and JavaScript | Tester's Toolbox</title><meta name="description" content="12 coding questions often asked in automation testing interviews. Watch each solution run line by line on your own input, in Java, Python and JavaScript."><link rel="canonical" href="https://raghvendrasinghchandel.github.io/coding-interview-questions/">
+<link rel="stylesheet" href="/learn/learn.css"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css">
+<meta name="google-adsense-account" content="ca-pub-8366578709957432"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8366578709957432" crossorigin="anonymous"></script></head>
+<body><header><div class="wrap"><a class="name" href="/">Tester's Toolbox</a><a href="/#tools">Tools</a><a href="/test-checklists/">Checklists</a><a href="/automation-interview-questions/">Interview</a><a href="/coding-interview-questions/">Coding</a><a href="/about/">About</a></div></header><main class="wrap"><h1>Coding questions for testers</h1><p class="lead">12 programs that automation interviews often ask for. Run each one line by line and watch the values change.</p>
+<div id="player" hidden><label class="choose">Question<select id="which"><optgroup label="Two pointers"><option value="reverse">Reverse a string</option><option value="palindrome">Check a palindrome</option><option value="zeros">Move zeros to the end</option></optgroup><optgroup label="Count in a map"><option value="count">Count each character</option><option value="unique">First character that doesn’t repeat</option><option value="anagram">Check an anagram</option></optgroup><optgroup label="Remember what you saw"><option value="duplicates">Find the duplicates</option><option value="twosum">Two numbers that add up</option></optgroup><optgroup label="One pass, few variables"><option value="second">Second largest number</option><option value="missing">Find the missing number</option></optgroup><optgroup label="Stack"><option value="brackets">Balanced brackets</option></optgroup><optgroup label="Sliding window"><option value="longest">Longest part without a repeat</option></optgroup></select></label>
+<h2 id="p-name" tabindex="-1"></h2><p id="p-ask" class="ask"></p>
+<div id="guess"><p><b>Think first. Which pattern fits?</b></p><div id="patterns" class="picks"><button type="button" class="alt" data-id="two">Two pointers</button><button type="button" class="alt" data-id="count">Count in a map</button><button type="button" class="alt" data-id="seen">Remember what you saw</button><button type="button" class="alt" data-id="pass">One pass, few variables</button><button type="button" class="alt" data-id="stack">Stack</button><button type="button" class="alt" data-id="window">Sliding window</button></div><p id="fit" role="status"></p></div>
+<form id="run" novalidate><div id="inputs" class="row"></div><button>Run with this input</button><p id="err" role="alert"></p></form>
+<div class="stage"><div class="codebox"><div id="langs" class="picks"><button type="button" class="alt" data-id="java" aria-pressed="false">Java</button><button type="button" class="alt" data-id="python" aria-pressed="false">Python</button><button type="button" class="alt" data-id="javascript" aria-pressed="false">JavaScript</button><button type="button" class="alt" id="copy">Copy</button></div><pre id="code" tabindex="0" aria-label="Solution"></pre></div>
+<div class="watch"><p id="where"></p><div id="cells"></div><p id="note" role="status"></p><dl id="vars"></dl><label class="slide">Step<input id="slide" type="range" min="0" value="0"></label><div class="bar"><button type="button" class="alt" id="back">Back</button><button type="button" id="next">Next step</button><button type="button" class="alt" id="play">Play</button></div></div></div>
+<p id="cost" class="note"></p></div>
+<h2>How to spot the pattern</h2><p>Most of these questions are one of six ideas in different clothes. Learn to notice the clue, and the code follows.</p><dl class="clues"><div><dt>Two pointers</dt><dd>You compare or swap from both ends, or rewrite a list in place.</dd></div><div><dt>Count in a map</dt><dd>The question says “how many times”, “only once” or “the same letters”.</dd></div><div><dt>Remember what you saw</dt><dd>You need to know whether a value came earlier, such as a duplicate or a matching pair.</dd></div><div><dt>One pass, few variables</dt><dd>The answer is one value, such as the largest or the missing one, and you can update it as you go.</dd></div><div><dt>Stack</dt><dd>Things are nested, and the last one opened must close first.</dd></div><div><dt>Sliding window</dt><dd>You want the longest or shortest stretch of neighbours that follows a rule.</dd></div></dl>
+<h2>All solutions</h2><h3 id="reverse">Reverse a string</h3><p>Turn “selenium” into “muineles” without using a built-in reverse.</p><p><b>Two pointers.</b> Swap the first and last letters, then move both pointers inwards until they meet. Time O(n), space O(n) for the copy of the text.</p><p class="step" hidden><button type="button" class="alt" data-go="reverse">Step through it</button></p><details><summary>Java</summary><pre>static String reverse(String text) {
+    char[] c = text.toCharArray();
+    int left = 0, right = c.length - 1;
+    while (left &lt; right) {
+        char keep = c[left];
+        c[left] = c[right];
+        c[right] = keep;
+        left++;
+        right--;
+    }
+    return new String(c);
+}</pre></details><details><summary>Python</summary><pre>def reverse(text):
+    c = list(text)
+    left, right = 0, len(c) - 1
+    while left &lt; right:
+        c[left], c[right] = c[right], c[left]
+        left += 1
+        right -= 1
+    return "".join(c)</pre></details><details><summary>JavaScript</summary><pre>function reverse(text) {
+  const c = [...text];
+  let left = 0, right = c.length - 1;
+  while (left &lt; right) {
+    [c[left], c[right]] = [c[right], c[left]];
+    left++;
+    right--;
+  }
+  return c.join('');
+}</pre></details><h3 id="palindrome">Check a palindrome</h3><p>Does the text read the same backwards? Ignore spaces and capital letters.</p><p><b>Two pointers.</b> Compare the two ends. One mismatch is enough to stop. Time O(n), space O(n) for the cleaned text.</p><p class="step" hidden><button type="button" class="alt" data-go="palindrome">Step through it</button></p><details><summary>Java</summary><pre>static boolean isPalindrome(String text) {
+    String s = text.replace(" ", "").toLowerCase();
+    int left = 0, right = s.length() - 1;
+    while (left &lt; right) {
+        if (s.charAt(left) != s.charAt(right))
+            return false;
+        left++;
+        right--;
+    }
+    return true;
+}</pre></details><details><summary>Python</summary><pre>def isPalindrome(text):
+    s = text.replace(" ", "").lower()
+    left, right = 0, len(s) - 1
+    while left &lt; right:
+        if s[left] != s[right]:
+            return False
+        left += 1
+        right -= 1
+    return True</pre></details><details><summary>JavaScript</summary><pre>function isPalindrome(text) {
+  const s = text.replaceAll(' ', '').toLowerCase();
+  let left = 0, right = s.length - 1;
+  while (left &lt; right) {
+    if (s[left] !== s[right])
+      return false;
+    left++;
+    right--;
+  }
+  return true;
+}</pre></details><h3 id="zeros">Move zeros to the end</h3><p>Move every 0 to the end and keep the other numbers in order. Don’t make a second list.</p><p><b>Two pointers.</b> One pointer reads every number. The other marks where the next non-zero number belongs. Time O(n), space O(1).</p><p class="step" hidden><button type="button" class="alt" data-go="zeros">Step through it</button></p><details><summary>Java</summary><pre>static int[] moveZeros(int[] nums) {
+    int write = 0;
+    for (int read = 0; read &lt; nums.length; read++) {
+        if (nums[read] != 0) {
+            int keep = nums[write];
+            nums[write] = nums[read];
+            nums[read] = keep;
+            write++;
+        }
+    }
+    return nums;
+}</pre></details><details><summary>Python</summary><pre>def moveZeros(nums):
+    write = 0
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1
+    return nums</pre></details><details><summary>JavaScript</summary><pre>function moveZeros(nums) {
+  let write = 0;
+  for (let read = 0; read &lt; nums.length; read++) {
+    if (nums[read] !== 0) {
+      [nums[write], nums[read]] = [nums[read], nums[write]];
+      write++;
+    }
+  }
+  return nums;
+}</pre></details><h3 id="count">Count each character</h3><p>How many times does each character appear in a text?</p><p><b>Count in a map.</b> Use a map from character to number, and add one each time you see it. Time O(n), space O(k) for k different characters.</p><p class="step" hidden><button type="button" class="alt" data-go="count">Step through it</button></p><details><summary>Java</summary><pre>static Map&lt;Character, Integer&gt; countChars(String text) {
+    Map&lt;Character, Integer&gt; count = new LinkedHashMap&lt;&gt;();
+    for (char c : text.toCharArray()) {
+        count.put(c, count.getOrDefault(c, 0) + 1);
+    }
+    return count;
+}</pre></details><details><summary>Python</summary><pre>def countChars(text):
+    count = {}
+    for c in text:
+        count[c] = count.get(c, 0) + 1
+    return count</pre></details><details><summary>JavaScript</summary><pre>function countChars(text) {
+  const count = new Map();
+  for (const c of text) {
+    count.set(c, (count.get(c) ?? 0) + 1);
+  }
+  return count;
+}</pre></details><h3 id="unique">First character that doesn’t repeat</h3><p>Find the first character that appears only once.</p><p><b>Count in a map.</b> Count everything first. Then read the text again, in order, and stop at the first count of 1. Time O(n), space O(k) for k different characters.</p><p class="step" hidden><button type="button" class="alt" data-go="unique">Step through it</button></p><details><summary>Java</summary><pre>static Character firstUnique(String text) {
+    Map&lt;Character, Integer&gt; count = new HashMap&lt;&gt;();
+    for (char c : text.toCharArray())
+        count.put(c, count.getOrDefault(c, 0) + 1);
+    for (char c : text.toCharArray())
+        if (count.get(c) == 1) return c;
+    return null;
+}</pre></details><details><summary>Python</summary><pre>def firstUnique(text):
+    count = {}
+    for c in text:
+        count[c] = count.get(c, 0) + 1
+    for c in text:
+        if count[c] == 1:
+            return c
+    return None</pre></details><details><summary>JavaScript</summary><pre>function firstUnique(text) {
+  const count = new Map();
+  for (const c of text)
+    count.set(c, (count.get(c) ?? 0) + 1);
+  for (const c of text)
+    if (count.get(c) === 1) return c;
+  return null;
+}</pre></details><h3 id="anagram">Check an anagram</h3><p>Do two words use exactly the same letters, such as “listen” and “silent”?</p><p><b>Count in a map.</b> Count the letters of the first word up. Then count down with the second. Nothing may go missing. Time O(n), space O(k) for k different letters.</p><p class="step" hidden><button type="button" class="alt" data-go="anagram">Step through it</button></p><details><summary>Java</summary><pre>static boolean isAnagram(String a, String b) {
+    if (a.length() != b.length()) return false;
+    Map&lt;Character, Integer&gt; count = new HashMap&lt;&gt;();
+    for (char c : a.toCharArray())
+        count.put(c, count.getOrDefault(c, 0) + 1);
+    for (char c : b.toCharArray()) {
+        if (count.getOrDefault(c, 0) == 0) return false;
+        count.put(c, count.get(c) - 1);
+    }
+    return true;
+}</pre></details><details><summary>Python</summary><pre>def isAnagram(a, b):
+    if len(a) != len(b):
+        return False
+    count = {}
+    for c in a:
+        count[c] = count.get(c, 0) + 1
+    for c in b:
+        if count.get(c, 0) == 0:
+            return False
+        count[c] -= 1
+    return True</pre></details><details><summary>JavaScript</summary><pre>function isAnagram(a, b) {
+  if (a.length !== b.length) return false;
+  const count = new Map();
+  for (const c of a)
+    count.set(c, (count.get(c) ?? 0) + 1);
+  for (const c of b) {
+    if (!count.get(c)) return false;
+    count.set(c, count.get(c) - 1);
+  }
+  return true;
+}</pre></details><h3 id="duplicates">Find the duplicates</h3><p>Which numbers appear more than once? List each of them once.</p><p><b>Remember what you saw.</b> Keep a set of what you have seen. If a number is already there, it is a duplicate. Time O(n), space O(n).</p><p class="step" hidden><button type="button" class="alt" data-go="duplicates">Step through it</button></p><details><summary>Java</summary><pre>static Set&lt;Integer&gt; findDuplicates(int[] nums) {
+    Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+    Set&lt;Integer&gt; twice = new LinkedHashSet&lt;&gt;();
+    for (int n : nums) {
+        if (!seen.add(n))
+            twice.add(n);
+    }
+    return twice;
+}</pre></details><details><summary>Python</summary><pre>def findDuplicates(nums):
+    seen = set()
+    twice = []
+    for n in nums:
+        if n in seen and n not in twice:
+            twice.append(n)
+        seen.add(n)
+    return twice</pre></details><details><summary>JavaScript</summary><pre>function findDuplicates(nums) {
+  const seen = new Set();
+  const twice = new Set();
+  for (const n of nums) {
+    if (seen.has(n)) twice.add(n);
+    seen.add(n);
+  }
+  return [...twice];
+}</pre></details><h3 id="twosum">Two numbers that add up</h3><p>Find the positions of two numbers whose sum is the target.</p><p><b>Remember what you saw.</b> For each number, work out the partner it needs, and check whether you have already passed it. Time O(n), space O(n). Checking every pair would be O(n²).</p><p class="step" hidden><button type="button" class="alt" data-go="twosum">Step through it</button></p><details><summary>Java</summary><pre>static int[] twoSum(int[] nums, int target) {
+    Map&lt;Integer, Integer&gt; place = new HashMap&lt;&gt;();
+    for (int i = 0; i &lt; nums.length; i++) {
+        int need = target - nums[i];
+        if (place.containsKey(need))
+            return new int[] { place.get(need), i };
+        place.put(nums[i], i);
+    }
+    return new int[0];
+}</pre></details><details><summary>Python</summary><pre>def twoSum(nums, target):
+    place = {}
+    for i, n in enumerate(nums):
+        need = target - n
+        if need in place:
+            return [place[need], i]
+        place[n] = i
+    return []</pre></details><details><summary>JavaScript</summary><pre>function twoSum(nums, target) {
+  const place = new Map();
+  for (let i = 0; i &lt; nums.length; i++) {
+    const need = target - nums[i];
+    if (place.has(need))
+      return [place.get(need), i];
+    place.set(nums[i], i);
+  }
+  return [];
+}</pre></details><h3 id="second">Second largest number</h3><p>Find the second largest different number without sorting.</p><p><b>One pass, few variables.</b> Keep the best two so far. When a new largest arrives, the old one becomes second. Time O(n), space O(1).</p><p class="step" hidden><button type="button" class="alt" data-go="second">Step through it</button></p><details><summary>Java</summary><pre>static Integer secondLargest(int[] nums) {
+    Integer largest = null, second = null;
+    for (int n : nums) {
+        if (largest == null || n &gt; largest) {
+            second = largest;
+            largest = n;
+        } else if (n &lt; largest &amp;&amp; (second == null || n &gt; second)) {
+            second = n;
+        }
+    }
+    return second;
+}</pre></details><details><summary>Python</summary><pre>def secondLargest(nums):
+    largest = second = None
+    for n in nums:
+        if largest is None or n &gt; largest:
+            second = largest
+            largest = n
+        elif n &lt; largest and (second is None or n &gt; second):
+            second = n
+    return second</pre></details><details><summary>JavaScript</summary><pre>function secondLargest(nums) {
+  let largest = null, second = null;
+  for (const n of nums) {
+    if (largest === null || n &gt; largest) {
+      second = largest;
+      largest = n;
+    } else if (n &lt; largest &amp;&amp; (second === null || n &gt; second)) {
+      second = n;
+    }
+  }
+  return second;
+}</pre></details><h3 id="missing">Find the missing number</h3><p>A list holds the numbers 1 to n, but one is missing. Which one?</p><p><b>One pass, few variables.</b> You know what the full sum should be: n × (n + 1) ÷ 2. Take away what is there, and the missing number is left. Time O(n), space O(1).</p><p class="step" hidden><button type="button" class="alt" data-go="missing">Step through it</button></p><details><summary>Java</summary><pre>static int missingNumber(int[] nums) {
+    int n = nums.length + 1;
+    int left = n * (n + 1) / 2;
+    for (int x : nums)
+        left -= x;
+    return left;
+}</pre></details><details><summary>Python</summary><pre>def missingNumber(nums):
+    n = len(nums) + 1
+    left = n * (n + 1) // 2
+    for x in nums:
+        left -= x
+    return left</pre></details><details><summary>JavaScript</summary><pre>function missingNumber(nums) {
+  const n = nums.length + 1;
+  let left = n * (n + 1) / 2;
+  for (const x of nums)
+    left -= x;
+  return left;
+}</pre></details><h3 id="brackets">Balanced brackets</h3><p>Does every bracket close in the right order? Think of checking JSON or a formula.</p><p><b>Stack.</b> Put each opening bracket on a stack. A closing bracket must match the one on top. Time O(n), space O(n).</p><p class="step" hidden><button type="button" class="alt" data-go="brackets">Step through it</button></p><details><summary>Java</summary><pre>static boolean isBalanced(String text) {
+    Map&lt;Character, Character&gt; pair = Map.of(')', '(', ']', '[', '}', '{');
+    Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
+    for (char c : text.toCharArray()) {
+        if (pair.containsValue(c)) {
+            stack.push(c);
+        } else if (pair.containsKey(c)) {
+            if (stack.isEmpty() || stack.pop() != pair.get(c))
+                return false;
+        }
+    }
+    return stack.isEmpty();
+}</pre></details><details><summary>Python</summary><pre>def isBalanced(text):
+    pair = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for c in text:
+        if c in "([{":
+            stack.append(c)
+        elif c in pair:
+            if not stack or stack.pop() != pair[c]:
+                return False
+    return not stack</pre></details><details><summary>JavaScript</summary><pre>function isBalanced(text) {
+  const pair = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const c of text) {
+    if ('([{'.includes(c)) {
+      stack.push(c);
+    } else if (pair[c]) {
+      if (stack.pop() !== pair[c])
+        return false;
+    }
+  }
+  return stack.length === 0;
+}</pre></details><h3 id="longest">Longest part without a repeat</h3><p>How long is the longest stretch of a text in which no character repeats?</p><p><b>Sliding window.</b> Grow a window to the right. When a character repeats inside it, move the start just past the earlier one. Time O(n), space O(k) for k different characters.</p><p class="step" hidden><button type="button" class="alt" data-go="longest">Step through it</button></p><details><summary>Java</summary><pre>static int longestUnique(String text) {
+    Map&lt;Character, Integer&gt; last = new HashMap&lt;&gt;();
+    int start = 0, best = 0;
+    for (int end = 0; end &lt; text.length(); end++) {
+        char c = text.charAt(end);
+        if (last.getOrDefault(c, -1) &gt;= start)
+            start = last.get(c) + 1;
+        last.put(c, end);
+        best = Math.max(best, end - start + 1);
+    }
+    return best;
+}</pre></details><details><summary>Python</summary><pre>def longestUnique(text):
+    last = {}
+    start = best = 0
+    for end, c in enumerate(text):
+        if last.get(c, -1) &gt;= start:
+            start = last[c] + 1
+        last[c] = end
+        best = max(best, end - start + 1)
+    return best</pre></details><details><summary>JavaScript</summary><pre>function longestUnique(text) {
+  const last = new Map();
+  let start = 0, best = 0;
+  for (let end = 0; end &lt; text.length; end++) {
+    const c = text[end];
+    if ((last.get(c) ?? -1) &gt;= start)
+      start = last.get(c) + 1;
+    last.set(c, end);
+    best = Math.max(best, end - start + 1);
+  }
+  return best;
+}</pre></details>
+<h2>In the interview</h2><ul><li>Repeat the question in your own words, and ask about empty input, capital letters and duplicates.</li><li>Say the simple solution first, then improve it.</li><li>Talk while you write, so that the interviewer can follow and help.</li><li>Run your code by hand on a small example before you say it is done.</li><li>You are a tester, so list the test cases for your own function. Few candidates do.</li></ul><p>For the other rounds, see the <a href="/automation-interview-questions/">automation interview questions</a>.</p></main><footer><div class="wrap"><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="https://github.com/RaghvendraSinghChandel/raghvendrasinghchandel.github.io/issues">Report a problem</a></div></footer><script type="module" src="/learn/player.js"></script></body></html>

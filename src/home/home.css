@@ -12,3 +12,4 @@ main.home{max-width:none}.home .in{max-width:1120px;margin:0 auto;padding:0 20px
 .peek{margin:0;padding:0;list-style:none}.peek li{border-bottom:1px solid var(--line)}.peek summary{padding:12px 0;font-weight:600;color:var(--ink)}.peek p{margin:0 0 14px;color:var(--mute)}.home .last{border-top:1px solid var(--line);padding-bottom:0}
 @media(min-width:820px){.split{grid-template-columns:1fr 1fr;gap:56px}.jobs{grid-template-columns:repeat(3,1fr)}#items{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:no-preference){#log li.new{animation:in .45s ease-out}@keyframes in{from{opacity:0;transform:translateY(-10px)}}}
+.home .ready{border:0;margin-top:10px}.ready a{padding:12px 0}.ready b{font-size:17px}
